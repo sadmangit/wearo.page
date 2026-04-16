@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEARO — Clothing</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #FAFAF8; --ink: #111110; --accent: #E8572A;
+  --muted: #888580; --border: #E5E3DF; --card: #F3F1ED;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--ink); font-weight: 300; }
+
+/* NAV */
+nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 52px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.logo { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+.nav-links a:hover { color: var(--ink); }
+.cart-btn { background: var(--ink); color: var(--bg); border: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 10px 22px; display: flex; align-items: center; gap: 10px; transition: background .2s; }
+.cart-btn:hover { background: var(--accent); }
+.cart-count { background: var(--accent); color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+
+/* HERO */
+.hero { display: grid; grid-template-columns: 55% 45%; min-height: 88vh; overflow: hidden; }
+.hero-visual { position: relative; overflow: hidden; background: var(--card); }
+.hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-tag { position: absolute; top: 32px; left: 32px; background: var(--accent); color: #fff; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; padding: 8px 16px; }
+.hero-text { display: flex; flex-direction: column; justify-content: center; padding: 80px 64px 80px 72px; }
+.hero-eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-bottom: 28px; }
+.hero-title { font-family: 'Playfair Display', serif; font-size: clamp(44px, 5vw, 76px); font-weight: 400; line-height: 1.08; margin-bottom: 28px; }
+.hero-title em { font-style: italic; color: var(--accent); }
+.hero-desc { font-size: 15px; line-height: 1.8; color: var(--muted); max-width: 380px; margin-bottom: 44px; }
+.btn-dark { display: inline-block; padding: 15px 38px; background: var(--ink); color: var(--bg); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; border: none; cursor: pointer; font-family: 'Outfit', sans-serif; text-decoration: none; transition: background .2s; width: fit-content; }
+.btn-dark:hover { background: var(--accent); }
+
+/* TICKER */
+.ticker { overflow: hidden; background: var(--ink); padding: 13px 0; }
+.ticker-inner { display: flex; animation: tick 22s linear infinite; white-space: nowrap; }
+.ticker-inner span { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #888; padding: 0 36px; }
+.ticker-inner .dot { color: var(--accent); padding: 0 8px; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* SECTION HEADER */
+.sec-head { text-align: center; padding: 72px 48px 40px; }
+.sec-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.sec-title { font-family: 'Playfair Display', serif; font-size: clamp(30px, 4vw, 50px); font-weight: 400; }
+
+/* FILTERS */
+.filters { display: flex; justify-content: center; gap: 8px; padding: 0 48px 40px; flex-wrap: wrap; }
+.fbtn { padding: 8px 20px; border: 1px solid var(--border); background: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); transition: all .2s; }
+.fbtn:hover, .fbtn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* PRODUCT GRID */
+.grid-wrap { padding: 0 48px 80px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 28px; }
+.pcard { cursor: pointer; animation: fadeUp .5s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.pimg { aspect-ratio: 3/4; position: relative; overflow: hidden; background: var(--card); margin-bottom: 14px; }
+.pimg img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; display: block; }
+.pcard:hover .pimg img { transform: scale(1.05); }
+.pimg-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+.pbadge { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #fff; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; }
+.pbadge.sale { background: #1A1A1A; }
+.padd { position: absolute; bottom: 0; left: 0; right: 0; background: var(--ink); color: var(--bg); border: none; padding: 13px; font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transform: translateY(100%); transition: transform .28s ease; }
+.pcard:hover .padd { transform: translateY(0); }
+.padd:hover { background: var(--accent); }
+.pcat { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.pname { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 400; margin-bottom: 8px; }
+.pfoot { display: flex; align-items: center; justify-content: space-between; }
+.pprice { font-size: 15px; }
+.original { text-decoration: line-through; color: var(--muted); font-size: 12px; margin-right: 6px; }
+.pdots { display: flex; gap: 5px; }
+.pdot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+
+/* PROMO BANNER */
+.promo { margin: 0 48px 80px; display: grid; grid-template-columns: 1fr 1fr; background: var(--ink); min-height: 300px; overflow: hidden; }
+.promo-txt { padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+.promo-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+.promo-title { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 400; color: var(--bg); line-height: 1.1; margin-bottom: 28px; }
+.promo-title em { font-style: italic; color: #C0A882; }
+.btn-outline { display: inline-block; padding: 13px 32px; border: 1px solid #555; color: #AAA; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; background: none; cursor: pointer; font-family: 'Outfit', sans-serif; transition: all .2s; width: fit-content; }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.promo-visual { background: linear-gradient(135deg,#2A2520,#1A1510); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 110px; color: rgba(255,255,255,.05); user-select: none; }
+
+/* FOOTER */
+footer { background: var(--ink); color: var(--bg); padding: 60px 52px 28px; }
+.fg { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+.f-brand-desc { font-size: 13px; color: #666; line-height: 1.7; max-width: 240px; margin-top: 14px; }
+.f-col h4 { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+.f-col ul { list-style: none; }
+.f-col ul li { margin-bottom: 10px; }
+.f-col ul li a { font-size: 13px; color: #666; text-decoration: none; transition: color .2s; }
+.f-col ul li a:hover { color: var(--bg); }
+.fbot { border-top: 1px solid #222; padding-top: 20px; display: flex; justify-content: space-between; }
+.fbot p { font-size: 11px; color: #444; }
+
+/* CART DRAWER */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.overlay.open { opacity: 1; pointer-events: all; }
+.drawer { position: fixed; right: 0; top: 0; bottom: 0; width: 420px; background: var(--bg); z-index: 201; transform: translateX(100%); transition: transform .35s ease; display: flex; flex-direction: column; }
+.drawer.open { transform: translateX(0); }
+.dhead { display: flex; align-items: center; justify-content: space-between; padding: 26px 30px; border-bottom: 1px solid var(--border); }
+.dhead h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 400; }
+.xbtn { background: none; border: none; cursor: pointer; font-size: 22px; color: var(--ink); line-height: 1; }
+.ditems { flex: 1; overflow-y: auto; padding: 20px 30px; }
+.ditem { display: grid; grid-template-columns: 70px 1fr auto; gap: 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.ditem-img { width: 70px; height: 88px; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; overflow: hidden; }
+.ditem-img img { width: 100%; height: 100%; object-fit: cover; }
+.ditem-name { font-family: 'Playfair Display', serif; font-size: 15px; margin-bottom: 4px; }
+.ditem-meta { font-size: 12px; color: var(--muted); }
+.ditem-price { font-size: 14px; }
+.drem { background: none; border: none; cursor: pointer; font-size: 18px; color: var(--muted); margin-top: 2px; }
+.drem:hover { color: var(--accent); }
+.dempty { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px; }
+.dfooter { padding: 20px 30px; border-top: 1px solid var(--border); display: none; }
+.dsub { display: flex; justify-content: space-between; font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 18px; }
+.dcheckout { width: 100%; padding: 15px; background: var(--ink); color: var(--bg); border: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; transition: background .2s; }
+.dcheckout:hover { background: var(--accent); }
+
+/* CHECKOUT PAGE */
+.page { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 500; overflow-y: auto; }
+.page.active { display: block; }
+.co-nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 52px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 10; }
+.co-back { background: none; border: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; transition: color .2s; }
+.co-back:hover { color: var(--ink); }
+.co-body { display: grid; grid-template-columns: 1fr 400px; max-width: 1100px; margin: 0 auto; padding: 48px 32px; gap: 48px; align-items: start; }
+.co-sec { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-top: 36px; }
+.co-sec:first-child { margin-top: 0; }
+.co-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.co-grid1 { margin-bottom: 16px; }
+.co-field { display: flex; flex-direction: column; gap: 6px; }
+.co-field label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.co-field input, .co-field select, .co-field textarea { padding: 12px 14px; border: 1px solid var(--border); background: var(--bg); font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--ink); outline: none; transition: border-color .2s; width: 100%; -webkit-appearance: none; border-radius: 0; }
+.co-field input:focus, .co-field select:focus, .co-field textarea:focus { border-color: var(--ink); }
+.co-field textarea { resize: vertical; min-height: 80px; }
+.co-field input.err, .co-field select.err { border-color: #E8572A; }
+.errtxt { font-size: 11px; color: #E8572A; display: none; margin-top: 2px; }
+.errtxt.show { display: block; }
+
+.pay-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.pay-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--border); cursor: pointer; transition: border-color .2s; position: relative; }
+.pay-row.on { border-color: var(--ink); background: #F8F6F2; }
+.pay-row input { margin-top: 3px; accent-color: var(--ink); flex-shrink: 0; }
+.pay-row h4 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.pay-row p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.pay-tag { position: absolute; top: 10px; right: 12px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 3px 8px; }
+.tag-avail { background: #E8F5E9; color: #2E7D32; }
+.tag-soon { background: var(--card); color: var(--muted); }
+.pay-disabled { opacity: .4; pointer-events: none; }
+
+.place-btn { width: 100%; padding: 16px; background: var(--ink); color: var(--bg); border: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; transition: background .2s; }
+.place-btn:hover { background: var(--accent); }
+
+.co-sidebar { background: var(--card); padding: 28px; position: sticky; top: 90px; }
+.co-sidebar h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; margin-bottom: 20px; }
+.co-sitem { display: flex; gap: 12px; margin-bottom: 14px; align-items: center; }
+.co-simg { width: 56px; height: 70px; background: var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.co-simg img { width: 100%; height: 100%; object-fit: cover; }
+.co-sname { font-size: 13px; flex: 1; line-height: 1.4; }
+.co-sqty { font-size: 11px; color: var(--muted); }
+.co-sprice { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.co-hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.co-srow { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.co-stotal { display: flex; justify-content: space-between; font-family: 'Playfair Display', serif; font-size: 20px; margin-top: 12px; }
+
+/* SUCCESS PAGE */
+.success-wrap { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 600; overflow-y: auto; }
+.success-wrap.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 48px 24px; text-align: center; }
+.s-icon { font-size: 72px; margin-bottom: 24px; animation: pop .6s cubic-bezier(.175,.885,.32,1.275); }
+@keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.s-title { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 400; margin-bottom: 14px; }
+.s-title em { font-style: italic; color: var(--accent); }
+.s-sub { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 460px; margin-bottom: 10px; }
+.s-oid { font-size: 13px; color: var(--muted); margin-bottom: 36px; }
+.s-oid strong { color: var(--ink); }
+.s-box { background: var(--card); padding: 28px 32px; max-width: 500px; width: 100%; margin-bottom: 32px; text-align: left; }
+.s-box h4 { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+.s-row { display: flex; justify-content: space-between; font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.s-row:last-child { border: none; font-family: 'Playfair Display', serif; font-size: 18px; }
+.continue-btn { padding: 14px 36px; background: var(--ink); color: var(--bg); border: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; transition: background .2s; }
+.continue-btn:hover { background: var(--accent); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--ink); color: var(--bg); padding: 12px 26px; font-size: 12px; letter-spacing: 1px; opacity: 0; transition: all .3s; z-index: 700; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-visual { height: 360px; }
+  .hero-text { padding: 48px 24px; }
+  .sec-head, .filters, .grid-wrap { padding-left: 20px; padding-right: 20px; }
+  .pgrid { grid-template-columns: repeat(2,1fr); gap: 16px; }
+  .promo { grid-template-columns: 1fr; margin: 0 20px 60px; }
+  .promo-visual { display: none; }
+  .promo-txt { padding: 40px 28px; }
+  .fg { grid-template-columns: 1fr 1fr; }
+  footer { padding: 48px 20px 24px; }
+  .drawer { width: 100%; }
+  .co-nav { padding: 16px 20px; }
+  .co-body { grid-template-columns: 1fr; padding: 24px 20px; }
+  .co-sidebar { position: static; }
+  .co-grid2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">WE<span>A</span>RO</a>
+  <ul class="nav-links">
+    <li><a href="#products">New In</a></li>
+    <li><a href="#products">Women</a></li>
+    <li><a href="#products">Men</a></li>
+    <li><a href="#products">Sale</a></li>
+  </ul>
+  <button class="cart-btn" onclick="openCart()">
+    Bag <span class="cart-count" id="cartCount">0</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-visual">
+    <img class="hero-img" src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=900&auto=format&fit=crop" alt="Wearo Collection">
+    <span class="hero-tag">New 2026</span>
+  </div>
+  <div class="hero-text">
+    <p class="hero-eyebrow">New Collection</p>
+    <h1 class="hero-title">Wear what<br>feels <em>like you.</em></h1>
+    <p class="hero-desc">Fresh fits for every mood. Quality pieces that move with your life — from morning to night.</p>
+    <a href="#products" class="btn-dark">Shop Now</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker"><div class="ticker-inner" id="ticker"></div></div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="sec-head">
+    <p class="sec-label">Handpicked for You</p>
+    <h2 class="sec-title">New Arrivals</h2>
+  </div>
+  <div class="filters" id="filterBar"></div>
+  <div class="grid-wrap">
+    <div class="pgrid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<div class="promo">
+  <div class="promo-txt">
+    <p class="promo-label">Limited Time</p>
+    <h2 class="promo-title">Sale is live —<br><em>Up to 50% off</em></h2>
+    <button class="btn-outline" onclick="applyFilter('sale',null)">Shop Sale</button>
+  </div>
+  <div class="promo-visual">W</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fg">
+    <div>
+      <a href="#" class="logo">WE<span style="color:var(--accent)">A</span>RO</a>
+      <p class="f-brand-desc">Real clothes for real life. Quality you can feel, style you'll love.</p>
+    </div>
+    <div class="f-col"><h4>Shop</h4><ul><li><a href="#">New In</a></li><li><a href="#">Women</a></li><li><a href="#">Men</a></li><li><a href="#">Sale</a></li></ul></div>
+    <div class="f-col"><h4>Help</h4><ul><li><a href="#">Size Guide</a></li><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div class="f-col"><h4>About</h4><ul><li><a href="#">Our Story</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Instagram</a></li><li><a href="#">Blog</a></li></ul></div>
+  </div>
+  <div class="fbot"><p>&copy; 2026 Wearo. All rights reserved.</p><p>Made with care.</p></div>
+</footer>
+
+<!-- OVERLAY + CART -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    <h2>Your Bag</h2>
+    <button class="xbtn" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="ditems" id="drawerItems"></div>
+  <div class="dfooter" id="drawerFooter">
+    <div class="dsub"><span>Subtotal</span><span id="drawerTotal">&#2547;0</span></div>
+    <button class="dcheckout" onclick="openCheckout()">Checkout &rarr;</button>
+  </div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div class="page" id="checkoutPage">
+  <nav class="co-nav">
+    <button class="co-back" onclick="closeCheckout()">&larr; Back</button>
+    <a href="#" class="logo">WE<span>A</span>RO</a>
+    <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Checkout</span>
+  </nav>
+  <div class="co-body">
+    <!-- LEFT: FORM -->
+    <div>
+      <p class="co-sec">Contact Information</p>
+      <div class="co-grid2">
+        <div class="co-field">
+          <label>First Name *</label>
+          <input type="text" id="co-fn" placeholder="Rahim">
+          <span class="errtxt" id="e-fn">Please enter your first name</span>
+        </div>
+        <div class="co-field">
+          <label>Last Name *</label>
+          <input type="text" id="co-ln" placeholder="Uddin">
+          <span class="errtxt" id="e-ln">Please enter your last name</span>
+        </div>
+      </div>
+      <div class="co-grid1">
+        <div class="co-field">
+          <label>Phone Number *</label>
+          <input type="tel" id="co-ph" placeholder="+880 1XXX-XXXXXX">
+          <span class="errtxt" id="e-ph">Please enter a valid phone number</span>
+        </div>
+      </div>
+      <div class="co-grid1">
+        <div class="co-field">
+          <label>Email (optional)</label>
+          <input type="email" id="co-em" placeholder="example@email.com">
+        </div>
+      </div>
+
+      <p class="co-sec">Shipping Address</p>
+      <div class="co-grid1">
+        <div class="co-field">
+          <label>Street Address *</label>
+          <input type="text" id="co-ad" placeholder="House no, Road, Area">
+          <span class="errtxt" id="e-ad">Please enter your address</span>
+        </div>
+      </div>
+      <div class="co-grid2">
+        <div class="co-field">
+          <label>City *</label>
+          <input type="text" id="co-ci" placeholder="Dhaka">
+          <span class="errtxt" id="e-ci">Please enter your city</span>
+        </div>
+        <div class="co-field">
+          <label>District *</label>
+          <select id="co-di">
+            <option value="">Select district</option>
+            <option>Dhaka</option><option>Chittagong</option><option>Sylhet</option>
+            <option>Rajshahi</option><option>Khulna</option><option>Barishal</option>
+            <option>Rangpur</option><option>Mymensingh</option><option>Gazipur</option>
+            <option>Narayanganj</option><option>Cumilla</option><option>Cox's Bazar</option>
+            <option>Other</option>
+          </select>
+          <span class="errtxt" id="e-di">Please select a district</span>
+        </div>
+      </div>
+      <div class="co-grid1" style="margin-bottom:0">
+        <div class="co-field">
+          <label>Order Notes (optional)</label>
+          <textarea id="co-no" placeholder="Any special delivery instructions..."></textarea>
+        </div>
+      </div>
+
+      <p class="co-sec">Payment Method</p>
+      <div class="pay-list">
+        <div class="pay-row on" onclick="selectPay(this)">
+          <input type="radio" name="pay" value="cod" checked>
+          <div>
+            <h4>&#128181; Cash on Delivery</h4>
+            <p>Pay cash when your order arrives. No card needed.</p>
+          </div>
+          <span class="pay-tag tag-avail">Available</span>
+        </div>
+        <div class="pay-row pay-disabled">
+          <input type="radio" name="pay" value="card" disabled>
+          <div>
+            <h4>&#128179; Credit / Debit Card</h4>
+            <p>Visa, Mastercard, and more.</p>
+          </div>
+          <span class="pay-tag tag-soon">Coming Soon</span>
+        </div>
+        <div class="pay-row pay-disabled">
+          <input type="radio" name="pay" value="bkash" disabled>
+          <div>
+            <h4>&#128241; bKash / Nagad</h4>
+            <p>Mobile banking payment.</p>
+          </div>
+          <span class="pay-tag tag-soon">Coming Soon</span>
+        </div>
+      </div>
+
+      <button class="place-btn" onclick="placeOrder()">&#10003; Place Order &mdash; Cash on Delivery</button>
+    </div>
+
+    <!-- RIGHT: ORDER SUMMARY -->
+    <div class="co-sidebar">
+      <h3>Order Summary</h3>
+      <div id="coItems"></div>
+      <hr class="co-hr">
+      <div class="co-srow"><span>Subtotal</span><span id="coSub">&#2547;0</span></div>
+      <div class="co-srow"><span>Delivery</span><span>Free</span></div>
+      <div class="co-srow"><span>Payment</span><span>Cash on Delivery</span></div>
+      <div class="co-stotal"><span>Total</span><span id="coTotal">&#2547;0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div class="success-wrap" id="successPage">
+  <div class="s-icon">&#127881;</div>
+  <h1 class="s-title">Order <em>Placed!</em></h1>
+  <p class="s-sub">Thank you for shopping with Wearo! We will call you shortly to confirm your delivery.</p>
+  <p class="s-oid">Order ID: <strong id="sOid"></strong></p>
+  <div class="s-box">
+    <h4>Order Details</h4>
+    <div id="sItems"></div>
+    <div class="s-row"><span>Payment</span><span>&#128181; Cash on Delivery</span></div>
+    <div class="s-row"><span>Deliver to</span><span id="sAddr" style="text-align:right;max-width:220px;font-size:12px"></span></div>
+    <div class="s-row"><span>Total</span><span id="sTotal"></span></div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:28px">&#128222; We will call <strong id="sPhone"></strong> to confirm.</p>
+  <button class="continue-btn" onclick="continueShopping()">Continue Shopping</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   EDIT YOUR PRODUCTS HERE
+   ===================================================== */
+const PRODUCTS = [
+  {
+    id: 1,
+    name: "Classic White Oxford Shirt",
+    category: "tops",
+    price: 590,
+    salePrice: null,
+    badge: "New",
+    image: "https://i.ibb.co.com/zVhbNnv7/Classic-white-Oxford-shirt-detail-1.png",
+    emoji: "👕",
+    colors: ["#FFFFFF","#F0EAD6","#1A1612"]
+  },
+  {
+    id: 2,
+    name: "Beige Slim Fit Chino Trousers",
+    category: "bottoms",
+    price: 890,
+    salePrice: null,
+    badge: null,
+    image: "https://i.ibb.co.com/jk0RhxfN/Beige-slim-fit-chino-trousers-flat-lay.png",
+    emoji: "👖",
+    colors: ["#C8B89A","#E8DDD0","#1A1612"]
+  },
+  {
+    id: 3,
+    name: "Cozy Cream Knit Sweater",
+    category: "tops",
+    price: 1100,
+    salePrice: 790,
+    badge: "Sale",
+    image: "https://i.ibb.co.com/hJssH45t/Cozy-cream-colored-knit-sweater-flat-lay.png",
+    emoji: "🧶",
+    colors: ["#F5F0E8","#E8DDD0","#D4C5B0"]
+  },
+  {
+    id: 4,
+    name: "Romantic Floral Midi Dress",
+    category: "dresses",
+    price: 1350,
+    salePrice: null,
+    badge: "Best Seller",
+    image: "https://i.ibb.co.com/SXBKNrhc/Romantic-floral-midi-dress-flatlay.png",
+    emoji: "👗",
+    colors: ["#E8D5C4","#C8A882","#FFFFFF"]
+  },
+  {
+    id: 5,
+    name: "Cream Puffer Jacket",
+    category: "outerwear",
+    price: 1890,
+    salePrice: 1290,
+    badge: "Sale",
+    image: "https://i.ibb.co.com/VbgKjkK/Cream-puffer-jacket-on-grey-background.png",
+    emoji: "🧥",
+    colors: ["#F5F0E8","#E8E2D8","#C8B89A"]
+  },
+  {
+    id: 6,
+    name: "Off-White Linen High Waist Pants",
+    category: "bottoms",
+    price: 980,
+    salePrice: null,
+    badge: "New",
+    image: "https://i.ibb.co.com/3Yz64t6c/Off-white-linen-high-waist-pants.png",
+    emoji: "👘",
+    colors: ["#F5F0E8","#E8DDD0","#888580"]
+  },
+  {
+    id: 7,
+    name: "Taupe Leather Mini Bag",
+    category: "accessories",
+    price: 750,
+    salePrice: null,
+    badge: null,
+    image: "https://i.ibb.co.com/cz6S4BT/Taupe-leather-mini-bag-with-gold-accents.png",
+    emoji: "👜",
+    colors: ["#B8A080","#D4B896","#C8A060"]
+  }
+];
+
+const FILTERS = ["All","Tops","Bottoms","Outerwear","Dresses","Accessories","Sale"];
+const TK = "৳";
+let cart = [];
+
+/* TICKER */
+const tItems = ["Free Delivery Over " + TK + "1500","Easy Returns","New Arrivals Weekly","Quality Fabrics","Sustainably Made"];
+const tEl = document.getElementById("ticker");
+let tHtml = "";
+for(let i=0;i<4;i++) tItems.forEach(t => { tHtml += "<span>" + t + "</span><span class='dot'>·</span>"; });
+tEl.innerHTML = tHtml;
+
+/* FILTERS */
+const fBar = document.getElementById("filterBar");
+FILTERS.forEach((f, i) => {
+  const btn = document.createElement("button");
+  btn.className = "fbtn" + (i===0?" active":"");
+  btn.textContent = f;
+  btn.onclick = () => applyFilter(f.toLowerCase(), btn);
+  fBar.appendChild(btn);
+});
+
+function applyFilter(filter, btn) {
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  renderProducts(filter);
+  document.getElementById("products").scrollIntoView({behavior:"smooth"});
+}
+
+/* RENDER PRODUCTS */
+function renderProducts(filter) {
+  filter = filter || "all";
+  const grid = document.getElementById("productGrid");
+  const list = PRODUCTS.filter(p => {
+    if(filter === "all") return true;
+    if(filter === "sale") return p.salePrice !== null;
+    return p.category === filter;
+  });
+  if(!list.length) {
+    grid.innerHTML = "<p style='color:var(--muted);grid-column:1/-1;text-align:center;padding:40px'>No products found.</p>";
+    return;
+  }
+  grid.innerHTML = list.map((p, i) => {
+    const priceHtml = p.salePrice
+      ? "<span class='original'>" + TK + p.price + "</span>" + TK + p.salePrice
+      : TK + p.price;
+    const badgeCls = p.badge === "Sale" ? "pbadge sale" : "pbadge";
+    return "<div class='pcard' style='animation-delay:" + (i*0.05) + "s'>"
+      + "<div class='pimg'>"
+      + "<img src='" + p.image + "' alt='" + p.name + "' onerror=\"this.style.display='none';this.nextElementSibling.style.display='flex'\">"
+      + "<div class='pimg-placeholder' style='display:none'>" + p.emoji + "</div>"
+      + (p.badge ? "<span class='" + badgeCls + "'>" + p.badge + "</span>" : "")
+      + "<button class='padd' onclick='addToCart(" + p.id + ")'>Add to Bag</button>"
+      + "</div>"
+      + "<p class='pcat'>" + p.category + "</p>"
+      + "<p class='pname'>" + p.name + "</p>"
+      + "<div class='pfoot'>"
+      + "<span class='pprice'>" + priceHtml + "</span>"
+      + "<div class='pdots'>" + p.colors.map(c => "<div class='pdot' style='background:" + c + "'></div>").join("") + "</div>"
+      + "</div></div>";
+  }).join("");
+}
+
+/* CART */
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const ex = cart.find(x => x.id === id);
+  if(ex) ex.qty++;
+  else cart.push(Object.assign({}, p, {qty:1}));
+  updateCartUI();
+  showToast(p.name + " added to bag");
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(x => x.id !== id);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById("cartCount").textContent = total;
+  const itemsEl = document.getElementById("drawerItems");
+  const footerEl = document.getElementById("drawerFooter");
+  if(!cart.length) {
+    itemsEl.innerHTML = "<div class='dempty'><div style='font-size:40px;margin-bottom:12px'>🛍</div>Your bag is empty.</div>";
+    footerEl.style.display = "none";
+    return;
+  }
+  footerEl.style.display = "block";
+  itemsEl.innerHTML = cart.map(item => {
+    const p = (item.salePrice || item.price) * item.qty;
+    return "<div class='ditem'>"
+      + "<div class='ditem-img'><img src='" + item.image + "' alt='" + item.name + "' onerror=\"this.style.display='none'\"></div>"
+      + "<div><p class='ditem-name'>" + item.name + "</p><p class='ditem-meta'>Qty: " + item.qty + "</p></div>"
+      + "<div style='text-align:right'><p class='ditem-price'>" + TK + p + "</p>"
+      + "<button class='drem' onclick='removeFromCart(" + item.id + ")'>&times;</button></div>"
+      + "</div>";
+  }).join("");
+  const sub = cart.reduce((s, i) => s + (i.salePrice||i.price)*i.qty, 0);
+  document.getElementById("drawerTotal").textContent = TK + sub;
+}
+
+function openCart() {
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("overlay").classList.add("open");
+}
+function closeCart() {
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("overlay").classList.remove("open");
+}
+
+/* CHECKOUT */
+function openCheckout() {
+  if(!cart.length) { showToast("Your bag is empty!"); return; }
+  closeCart();
+  buildSummary();
+  document.getElementById("checkoutPage").classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+function closeCheckout() {
+  document.getElementById("checkoutPage").classList.remove("active");
+  document.body.style.overflow = "";
+}
+function buildSummary() {
+  const sub = cart.reduce((s,i) => s+(i.salePrice||i.price)*i.qty, 0);
+  document.getElementById("coSub").textContent = TK + sub;
+  document.getElementById("coTotal").textContent = TK + sub;
+  document.getElementById("coItems").innerHTML = cart.map(item =>
+    "<div class='co-sitem'>"
+    + "<div class='co-simg'><img src='" + item.image + "' alt='" + item.name + "' onerror=\"this.style.display='none'\"></div>"
+    + "<div style='flex:1'><div class='co-sname'>" + item.name + "</div><div class='co-sqty'>Qty: " + item.qty + "</div></div>"
+    + "<div class='co-sprice'>" + TK + (item.salePrice||item.price)*item.qty + "</div>"
+    + "</div>"
+  ).join("");
+}
+function selectPay(el) {
+  document.querySelectorAll(".pay-row").forEach(r => r.classList.remove("on"));
+  el.classList.add("on");
+  el.querySelector("input").checked = true;
+}
+
+function validate() {
+  const rules = [
+    {id:"co-fn", eid:"e-fn", ok: v => v.trim().length > 0},
+    {id:"co-ln", eid:"e-ln", ok: v => v.trim().length > 0},
+    {id:"co-ph", eid:"e-ph", ok: v => v.trim().length >= 6},
+    {id:"co-ad", eid:"e-ad", ok: v => v.trim().length > 0},
+    {id:"co-ci", eid:"e-ci", ok: v => v.trim().length > 0},
+    {id:"co-di", eid:"e-di", ok: v => v !== ""},
+  ];
+  let valid = true;
+  rules.forEach(r => {
+    const el = document.getElementById(r.id);
+    const err = document.getElementById(r.eid);
+    const ok = r.ok(el.value);
+    el.classList.toggle("err", !ok);
+    err.classList.toggle("show", !ok);
+    if(!ok) valid = false;
+  });
+  return valid;
+}
+
+function placeOrder() {
+  if(!validate()) {
+    const first = document.querySelector(".err");
+    if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  const fn  = document.getElementById("co-fn").value.trim();
+  const ln  = document.getElementById("co-ln").value.trim();
+  const ph  = document.getElementById("co-ph").value.trim();
+  const ad  = document.getElementById("co-ad").value.trim();
+  const ci  = document.getElementById("co-ci").value.trim();
+  const di  = document.getElementById("co-di").value;
+  const sub = cart.reduce((s,i) => s+(i.salePrice||i.price)*i.qty, 0);
+  const oid = "WRO-" + Date.now().toString().slice(-7);
+
+  document.getElementById("sOid").textContent   = oid;
+  document.getElementById("sPhone").textContent = ph;
+  document.getElementById("sAddr").textContent  = ad + ", " + ci + ", " + di;
+  document.getElementById("sTotal").textContent = TK + sub;
+  document.getElementById("sItems").innerHTML   = cart.map(item =>
+    "<div class='s-row'><span>" + item.name + " x" + item.qty + "</span>"
+    + "<span>" + TK + (item.salePrice||item.price)*item.qty + "</span></div>"
+  ).join("");
+
+  document.getElementById("checkoutPage").classList.remove("active");
+  document.getElementById("successPage").classList.add("active");
+
+  cart = [];
+  updateCartUI();
+  ["co-fn","co-ln","co-ph","co-em","co-ad","co-ci","co-no"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("co-di").value = "";
+}
+
+function continueShopping() {
+  document.getElementById("successPage").classList.remove("active");
+  document.body.style.overflow = "";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* TOAST */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+/* INIT */
+renderProducts("all");
+updateCartUI();
+</script>
+</body>
+</html>
